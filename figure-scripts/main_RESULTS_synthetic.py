@@ -20,7 +20,7 @@ predictions_csv = data_path('synthetic/synthetic_core_application_estimated.csv'
 trainval_csv = data_path('synthetic/synthetic_combined_trainval_max350km_regression.csv')
 
 
-mapped_nc = data_path('synthetic/synthetic_mapped_pco2_ocean_2014-2023_1x1_v2_platformnoise.nc')
+mapped_nc = data_path('synthetic/synthetic_mapped_pco2_ocean_2014-2023_1x1_v2_fittednoise.nc')
 mapped_truth_nc = data_path('synthetic/synthetic_truth_mapped_pco2_ocean_2014-2023_1x1_v2_fittednoise.nc')
 
 # model truth: E3SM SORRM monthly surface pCO2, 2014-2023, regridded to 1 deg cells

@@ -12,8 +12,8 @@ import pandas as pd
 from si_cluster_maps_variedK import sea_ice_zone_polygon, plot_sea_ice_zone, sie_path, label_parallels
 from main_RESULTS_cverror_spatiotemporal import nodata_fill   # light grey map background, as there
 
-
-mapped_nc = data_path('mapped_results/realworld_mapped_pco2_ocean_2014-2023_1x1_v2_platformnoise.nc')
+mapped_nc = data_path('mapped_results/realworld_mapped_pco2_ocean_2014-2023_1x1_v2_fittednoise.nc')
+# mapped_nc = data_path('mapped_results/realworld_mapped_pco2_ocean_2014-2023_1x1_v2_platformnoise.nc')
 out_name = 'RESULTS_interpolated_real'   # saved as <savepath>/<out_name>.<filetype>
 
 cpt_series = [340, 420]   # continuous (cmocean cpts can't be resampled to bands)
@@ -168,6 +168,13 @@ def figure_interpolated_realworld(
     fig.shift_origin(yshift=f'{monthly_height + mean_map_gap}c')
     plot_mean_map(fig, mean_grid, siz_polygon)
 
+    # (b) uncertainty (1 std) of the mapped 10-year mean, as panel e of RESULTS_synthetic;
+    # drawn last, as it replaces the shared pCO2 cpt
+    pygmt.makecpt(cmap='cmocean/amp', series=[0, umax], background=True)
+    fig.shift_origin(xshift=f'{mean_map_width + mean_map_xgap}c')
+    plot_mean_map(fig, uncertainty_grid, siz_polygon, panel_label='b.',
+                  cbar_frame=f'xa0.5f0.25+lInterpolation uncertainty, 1@~s@~ ({uatm})', cbar_ends='+ef',
+                  white_fill=False)
 
     fig.savefig(out_pdf, dpi=600)
 
