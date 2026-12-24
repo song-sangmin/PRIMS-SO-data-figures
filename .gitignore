@@ -2,3 +2,4 @@ figures/
 data/globalcarbonbudget/
 .DS_Store
 __pycache__/
+diagnostics/

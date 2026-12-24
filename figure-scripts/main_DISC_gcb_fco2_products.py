@@ -64,6 +64,8 @@ profile_gap = 2.6
 product_colors = ['#1f77b4', '#ff7f0e', '#2ca02c', '#d62728', '#9467bd',
                   '#8c564b', '#e377c2', '#7f7f7f', '#bcbd22', '#17becf']
 annot_font = 7   # pt, lon/lat labels on the maps
+gcb_mean_color = 'gray40'
+gcb_mean_pen = f'1.5p,{gcb_mean_color},6_3:0p'   # dashed grey: mean of the GCB products in a and b
 uatm = '@~m@~atm'
 
 
@@ -294,9 +296,14 @@ def axis_range(curves, step=5):
 def plot_profiles(fig, zonal, seasonal, season_label=''):
     """(a) zonal mean fCO2 by latitude and (b) mean fCO2 by month, by product
     """
-    names = [alg for alg in zonal if alg != mapped_title] + [mapped_title]   # PRSMO drawn last
+    # the products, then their mean (dashed grey), then PRIMS on top
+    products = [alg for alg in zonal if alg != mapped_title]
     def pen(alg, i):
         return '2p,black' if alg == mapped_title else f'1p,{product_colors[i % len(product_colors)]}'
+    def gcb_mean(curves):
+        """Mean of the GCB products' curves (PRIMS excluded)."""
+        return np.mean([curves[alg].to_numpy() for alg in products], axis=0)
+    gcb_mean_label = f'GCB mean ({len(products)} products)'
 
     lat_axis_path = Path(tempfile.mkstemp(suffix='_lataxis.txt')[1])
     lat_axis_path.write_text(''.join(f'{lat} ag {-lat}@.S\n' for lat in range(-70, -30, 10)))
@@ -312,8 +319,10 @@ def plot_profiles(fig, zonal, seasonal, season_label=''):
     fig.basemap(region=[*axis_range(zonal.values()), lat.min(), max_latitude],
                 projection=f'X{profile_a_width}c/{profile_height}c',
                 frame=['WSrt', f'xa10f5g10+l{zonal_label}', f'yc{lat_axis_path}+lLatitude'])
-    for i, alg in enumerate(names):
+    for i, alg in enumerate(products):
         fig.plot(x=zonal[alg].to_numpy(), y=lat, pen=pen(alg, i))
+    fig.plot(x=gcb_mean(zonal), y=lat, pen=gcb_mean_pen)
+    fig.plot(x=zonal[mapped_title].to_numpy(), y=lat, pen=pen(mapped_title, 0))
     fig.text(position='TL', text='a.', offset=f'{profile_letter_x}c/0.1c', justify='BL', no_clip=True,
              font='10p,Helvetica-Bold,black')
 
@@ -322,8 +331,14 @@ def plot_profiles(fig, zonal, seasonal, season_label=''):
     fig.basemap(region=[0.5, 12.5, *axis_range(seasonal.values())],
                 projection=f'X{profile_b_width}c/{profile_height}c',
                 frame=['WSrt', f'xc{month_axis_path}+lMonth', f'ya5f1g5+lMean {fco2_text} ({uatm})'])
-    for i, alg in enumerate(names):
-        fig.plot(x=np.arange(1, 13), y=seasonal[alg].to_numpy(), pen=pen(alg, i), label=alg)
+    months = np.arange(1, 13)
+    def monthly_line(y, line_pen, dot_color, dot_size, label):
+        fig.plot(x=months, y=y, pen=line_pen, label=label)
+        fig.plot(x=months, y=y, style=f'c{dot_size}c', fill=dot_color)   # dots: monthly means
+    for i, alg in enumerate(products):
+        monthly_line(seasonal[alg].to_numpy(), pen(alg, i), product_colors[i % len(product_colors)], 0.08, alg)
+    monthly_line(gcb_mean(seasonal), gcb_mean_pen, gcb_mean_color, 0.06, gcb_mean_label)
+    monthly_line(seasonal[mapped_title].to_numpy(), pen(mapped_title, 0), 'black', 0.13, mapped_title)
     fig.text(position='TL', text='b.', offset=f'{profile_letter_x}c/0.1c', justify='BL', no_clip=True,
              font='10p,Helvetica-Bold,black')
     with pygmt.config(FONT_ANNOT_PRIMARY='8p,Helvetica'):

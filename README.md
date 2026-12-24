@@ -1,4 +1,19 @@
-# Data and figures for PRIMS Southern Ocean pCO2 estimation
+# Data and figures for PRIMS Southern Ocean pCO<sub>2</sub> estimation
+
+## Monthly pCO<sub>2</sub> product 2014–2023
+
+The monthly product over 2014-2023 (35–70S) can be accessed from the data folder in [`mapped_results`]('./data/mapped_results/realworld_mapped_pco2_ocean_2014-2023_1x1_v2_fittednoise.nc').
+
+```
+# Use _fittednoise version 
+import xarray as xr
+mapped_nc = xr.open_dataset('../data/mapped_results/realworld_mapped_pco2_ocean_2014-2023_1x1_v2_fittednoise.nc')
+
+# Jan 2014 monthly mean surface pCO2 and uncertainty
+mapped_nc.sel(time='2014-01').pco2_ocean_monthly
+mapped_nc.sel(time='2014-01').pco2_ocean_monthly_uncertainty
+```
+
 
 ## Manuscript figures
 
@@ -9,8 +24,8 @@ python main_DATA_2dhistmap.py
 python main_DATA_pco2_distribution_seasonal.py
 python main_RESULTS_clustering_scores_maps.py
 python main_RESULTS_cverrors.py
-python main_RESULTS_synthetic.py
 python main_RESULTS_interpolated_realworld.py
+python main_RESULTS_synthetic.py
 python main_DISC_gcb_fco2_products.py --difference --dmax 30 --vmax 410
 ```
 
