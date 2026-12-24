@@ -1,8 +1,9 @@
 # Data and figures for PRIMS Southern Ocean pCO<sub>2</sub> estimation
 
+
 ## Monthly pCO<sub>2</sub> product 2014–2023
 
-The monthly product over 2014-2023 (35–70S) can be accessed from the data folder in [`mapped_results`]('./data/mapped_results/realworld_mapped_pco2_ocean_2014-2023_1x1_v2_fittednoise.nc').
+The monthly product over 2014-2023 (35–70S) can be accessed from the data folder in [`mapped_results`](./data/mapped_results/realworld_mapped_pco2_ocean_2014-2023_1x1_v2_fittednoise.nc).
 
 ```
 # Use _fittednoise version 
